@@ -1,10 +1,16 @@
 import SwiftUI
+import PhotosUI
+import AVKit
 
 struct ContentView: View {
+    @State private var selectedItem: PhotosPickerItem? = nil
+    @State private var selectedVideoURL: URL? = nil
+    @State private var showPlayer = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
-                // Темный фон (вайб)
+                // Темный фон
                 Color.black.ignoresSafeArea()
                 
                 VStack(spacing: 24) {
@@ -25,7 +31,7 @@ struct ContentView: View {
                     
                     Spacer()
                     
-                    // Сетка с превью (заглушки для будущих обоев)
+                    // Сетка с превью (пока заглушки)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 16) {
                             ForEach(0..<3) { index in
@@ -44,11 +50,8 @@ struct ContentView: View {
                     
                     Spacer()
                     
-                    // Главная кнопка
-                    Button(action: {
-                        // Пока пусто, здесь будет логика выбора видео
-                        print("Кнопка нажата!")
-                    }) {
+                    // Главная кнопка — Теперь это PhotosPicker
+                    PhotosPicker(selection: $selectedItem, matching: .videos) {
                         HStack {
                             Image(systemName: "plus.circle.fill")
                             Text("Создать обои")
@@ -64,6 +67,24 @@ struct ContentView: View {
                     }
                     .padding(.horizontal, 24)
                     .padding(.bottom, 32)
+                    .onChange(of: selectedItem) { newItem in
+                        Task {
+                            if let data = try? await newItem?.loadTransferable(type: Data.self) {
+                                // Временное сохранение видео, чтобы его можно было проиграть
+                                let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("temp_video.mp4")
+                                try? data.write(to: tempURL)
+                                selectedVideoURL = tempURL
+                                showPlayer = true
+                            }
+                        }
+                    }
+                }
+            }
+            // Окно для просмотра выбранного видео
+            .sheet(isPresented: $showPlayer) {
+                if let url = selectedVideoURL {
+                    VideoPlayer(player: AVPlayer(url: url))
+                        .ignoresSafeArea()
                 }
             }
         }
