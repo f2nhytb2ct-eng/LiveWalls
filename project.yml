@@ -1,0 +1,27 @@
+
+name: LiveWalls
+
+options:
+  bundleIdPrefix: com.livewalls
+
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    IPHONEOS_DEPLOYMENT_TARGET: 17.0
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+targets:
+  LiveWalls:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - ContentView.swift
+      - LiveWallsApp.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.livewalls.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: LiveWalls
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: 5.0
